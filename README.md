@@ -14,6 +14,7 @@ npm install
 npm run dev      # http://localhost:5173
 npm run build    # production build in dist/
 npm run zip      # dist/ zipped as steal-a-painting-crazygames.zip for upload
+npx vite build --config dev/vite.artifact.config.js   # standalone web preview (three.js + fonts from CDNs, no SDK)
 ```
 
 ## Controls

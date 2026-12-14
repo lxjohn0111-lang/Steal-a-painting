@@ -3,3 +3,4 @@ node_modules/
 *.log
 steal-a-painting-crazygames.zip
 dist/
+dist-preview/
