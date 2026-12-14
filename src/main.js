@@ -176,16 +176,22 @@ class App {
   loop() {
     requestAnimationFrame(() => this.loop());
     const dt = Math.min(0.05, this.clock.getDelta());
+    // touch controls only while actually playing (not over menus, results or the pause screen)
+    // phones held upright see the "rotate your phone" screen (CSS); the heist waits until they turn it
+    this._portraitMQ ??= window.matchMedia('(orientation: portrait) and (max-width: 640px)');
+    const upright = this._portraitMQ.matches;
+    const playing = this.state === 'heist' && !this.paused;
+    if (playing !== this._playingCls) { this._playingCls = playing; document.body.classList.toggle('playing', playing); }
     if (input.pressed('pause')) {
       if (this.state === 'heist') { if (this.paused) { if (performance.now() - (this._pauseAt || 0) > 400) this.resume(); } else if (!this.heist.uiBlocking) this.pause(); }
     }
-    if (this.state === 'heist' && this.heist && !this.paused) {
+    if (this.state === 'heist' && this.heist && !this.paused && !upright) {
       this.heist.update(dt);
       this.renderer.render(this.scene, this.camera);
     } else if ((this.state === 'ending' || this.state === 'results') && this.heist) {
       this.heist.postUpdate(dt);
       this.renderer.render(this.scene, this.camera);
-    } else if (this.state === 'heist' && this.paused && this.heist) {
+    } else if (this.state === 'heist' && this.heist) {
       this.renderer.render(this.scene, this.camera);
     } else if (this.state === 'hideout' && this.lair) {
       this.lair.update(dt);
