@@ -329,7 +329,7 @@ export class Heist {
     if (this.ePress) {
       this.ePress.t += dt;
       const ep = this.ePress;
-      if (!input.isDown('interact')) { if (ep.it && ep.it.tap && ep.it === this.bestInteraction) ep.it.tap(); this.ePress = null; }
+      if (!input.isDown('interact')) { if (ep.it && ep.it.tap && !ep.it.disabled) ep.it.tap(); this.ePress = null; }
       else if (ep.t > 0.22 && ep.it && ep.it.hold) { this.startHold(ep.it); this.ePress = null; }
     }
     // mash (cell key)
@@ -416,14 +416,23 @@ export class Heist {
     this.nearKey = false;
     // paintings
     for (const p of this.paintings) {
+      const ox = px - p.pos.x, oz = pz - p.pos.z;
+      const front = ox * p.normal.x + oz * p.normal.z;
+      // photos: from anywhere in front of the painting within 5.5 m, while looking roughly at it
+      if (p.state === 'real' && !this.photoIds.has(p.id) && front > 0.3) {
+        const d = Math.hypot(ox, oz);
+        if (d < 5.5) {
+          const dx = -ox / d, dz = -oz / d;
+          const look = Math.max(dx * fwdX + dz * fwdZ, dx * camF.x + dz * camF.z);
+          if (look > 0.5 || d < 1.6) out.push({ kind: 'photo', p, key: 'E', text: 'SNAP PHOTO', s: (1 - d / 5.5) + look * 0.6 + 0.05, tap: () => this.snapPhoto(p), hold: null });
+        }
+      }
       const s = score(p.stand.x - p.normal.x * 0.8, p.stand.z - p.normal.z * 0.8, 2.3);
       if (s < 0) continue;
       // must be roughly in front of the painting
-      const ox = px - p.pos.x, oz = pz - p.pos.z;
-      if (ox * p.normal.x + oz * p.normal.z < 0.3) continue;
+      if (front < 0.3) continue;
       const face = Math.atan2(-p.normal.x, -p.normal.z);
       if (p.state === 'real') {
-        if (!this.photoIds.has(p.id)) out.push({ kind: 'photo', p, key: 'E', text: 'SNAP PHOTO', s, tap: () => this.snapPhoto(p), hold: null });
         const knife = pl.hasItem('knife');
         const it = { kind: 'cut', p, key: 'E', text: 'CUT THE PAINTING', holdLabel: true, s: s - 0.01, dur: 2.8 / quick, faceYaw: face, anim: 'cut', need: knife ? null : 'CRAFT KNIFE',
           start: () => { this.cutting = p; }, tick: () => { if (Math.random() < 0.25) sfx.cutTick(); }, cancel: () => { this.cutting = null; }, done: () => { this.cutting = null; this.cutPainting(p); } };
@@ -1207,7 +1216,15 @@ export class Heist {
       const inBack = this.curRoom && (this.curRoom.type === 'storage' || this.curRoom.type === 'dock');
       if (storageLocked && !has('key') && !inBack) { text = 'Get the Staff Key: pickpocket a guard or search the Security Office'; target = this.guards.find(g => g.hasKey)?.pos || L.byId.security; }
       else { text = 'Throw the painting into the getaway van (Loading Dock)'; target = L.van.pos; }
-    } else if (!pl.photos.length && !fake) { text = 'Blend in and SNAP a photo of a painting'; }
+    } else if (!pl.photos.length && !fake) {
+      text = 'Look at a painting and press E to SNAP a photo';
+      let bd = 1e9;
+      for (const p of this.paintings) {
+        if (p.state !== 'real' || p.def.lesser) continue;
+        const d = Math.hypot(p.pos.x - pl.pos.x, p.pos.z - pl.pos.z);
+        if (d < bd) { bd = d; target = V3(p.pos.x, p.pos.y - 0.35, p.pos.z); }
+      }
+    }
     else if (!fake && !this.paintings.some(p => p.state === 'empty' && !p.discovered)) {
       if (!has('paints')) { text = 'Grab some Paint Tubes (Art Studio)'; const w = this.items.list.find(w => w.item.kind === 'paints'); target = w ? w.pos : L.byId.studio; }
       else { text = 'Paint a fake at an easel in the Art Studio'; target = L.byId.studio; }
