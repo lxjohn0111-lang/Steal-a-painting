@@ -241,6 +241,10 @@ export class Character {
     this.mesh.castShadow = true;
     this.mesh.receiveShadow = false;
     this.mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.9, 0), 1.5);
+    // optional coarse geometry for people far from the camera (same skeleton, same skinning layout)
+    this.geoNear = geometry;
+    this.geoFar = opts.far ? getCharacterGeometry(look, 2).geometry : null;
+    this.isFar = false;
     this.group.add(this.mesh);
     this.applyLook(look);
     // anim state
@@ -287,6 +291,11 @@ export class Character {
   // world-space position of a bone
   boneWorld(name, out = new THREE.Vector3()) { return this.bones[name].getWorldPosition(out); }
 
+  setFar(far) {
+    if (!this.geoFar || far === this.isFar) return;
+    this.isFar = far;
+    this.mesh.geometry = far ? this.geoFar : this.geoNear;
+  }
   update(dt, camPos) {
     this.t += dt; this.actT += dt;
     const P = this.tgt;

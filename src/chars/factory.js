@@ -177,7 +177,7 @@ export function getBodyData(bodyId, lod = 0) {
   const leaves = bodyLeaves(d);
   const f = bodySDF(d, leaves);
   const s = d.scale;
-  const h = (lod === 0 ? 0.021 : 0.042) * s;
+  const h = [0.021, 0.042, 0.062][lod] * s;
   const mesh = S.meshSDF(f, [-0.66 * s, -0.02, -0.45 * s], [0.66 * s, d.height + 0.04, 0.48 * s], h, { refine: lod === 0 ? 2 : 1 });
 
   // ---- facial landmarks (seated on the actual surface) ----
@@ -484,7 +484,8 @@ export function getCharacterGeometry(look, lod = 0) {
   const m = body.mesh;
   gb.add(m.positions, m.normals, m.indices, body.perVertex);
   const hb = headBounds(d);
-  const hh = (lod === 0 ? 0.016 : 0.032) * s;
+  const hh = [0.016, 0.032, 0.05][lod] * s;
+  const fine = lod === 2 ? 1.8 : 1; // small accessories get coarser on the far LOD
 
   // hair
   if (look.hair && look.hair !== 'none') {
@@ -506,7 +507,7 @@ export function getCharacterGeometry(look, lod = 0) {
   const er = d.eyeR;
   for (const side of ['L', 'R']) {
     const e = body.land['eye' + side];
-    const sg = new THREE.SphereGeometry(er, lod === 0 ? 22 : 12, lod === 0 ? 16 : 8);
+    const sg = new THREE.SphereGeometry(er, [22, 12, 8][lod], [16, 8, 6][lod]);
     sg.translate(e.c[0], e.c[1], e.c[2]);
     const p = sg.attributes.position.array, n = sg.attributes.normal.array;
     gb.add(p, n, sg.index.array, () => ({ ...rigid('head'), reg2: [1, side === 'L' ? MAT.EYEL : MAT.EYER] }));
@@ -523,7 +524,7 @@ export function getCharacterGeometry(look, lod = 0) {
     const a3 = [b[0] + t[0] * 1.0 + n[0] * lift, b[1] - 0.016 * s + n[1] * lift, b[2] + n[2] * lift - 0.022 * s];
     const thick = (look.body === 'elder' ? 0.02 : look.body === 'lady' || look.body === 'kid' ? 0.011 : 0.015) * s;
     const bf = S.union(0.015 * s, S.roundCone(a1, a2, thick * 0.8, thick), S.roundCone(a2, a3, thick, thick * 0.6));
-    const bm = meshSmall('brow:' + look.body + side + thick + lod, bf, [b[0] - 0.12 * s, b[1] - 0.08 * s, b[2] - 0.08 * s], [b[0] + 0.12 * s, b[1] + 0.08 * s, b[2] + 0.08 * s], 0.008 * s);
+    const bm = meshSmall('brow:' + look.body + side + thick + lod, bf, [b[0] - 0.12 * s, b[1] - 0.08 * s, b[2] - 0.08 * s], [b[0] + 0.12 * s, b[1] + 0.08 * s, b[2] + 0.08 * s], 0.008 * s * fine);
     gb.add(bm.positions, bm.normals, bm.indices, () => ({ ...rigid('brow' + side), reg2: [1, MAT.BROW] }));
   }
   // mustache
@@ -532,7 +533,7 @@ export function getCharacterGeometry(look, lod = 0) {
     const mf = S.union(0.03 * s,
       S.ellipsoid([mc[0] + 0.05 * s, mc[1] + 0.035 * s, mc[2] + 0.005 * s], [0.065 * s, 0.03 * s, 0.035 * s], S.rotXYZ(0, 0.3, -0.3)),
       S.ellipsoid([mc[0] - 0.05 * s, mc[1] + 0.035 * s, mc[2] + 0.005 * s], [0.065 * s, 0.03 * s, 0.035 * s], S.rotXYZ(0, -0.3, 0.3)));
-    const mm = meshSmall('must:' + look.body + lod, mf, [mc[0] - 0.15 * s, mc[1] - 0.06 * s, mc[2] - 0.08 * s], [mc[0] + 0.15 * s, mc[1] + 0.1 * s, mc[2] + 0.08 * s], 0.008 * s);
+    const mm = meshSmall('must:' + look.body + lod, mf, [mc[0] - 0.15 * s, mc[1] - 0.06 * s, mc[2] - 0.08 * s], [mc[0] + 0.15 * s, mc[1] + 0.1 * s, mc[2] + 0.08 * s], 0.008 * s * fine);
     gb.add(mm.positions, mm.normals, mm.indices, () => ({ ...rigid('head'), reg2: [1, MAT.HAIR] }));
   }
   // glasses: round rims + bridge, sculpted as one piece
@@ -548,7 +549,7 @@ export function getCharacterGeometry(look, lod = 0) {
     const bridge = S.capsule([r1.c[0] - er * 1.15, r1.c[1] + 0.01 * s, r1.c[2]], [r2.c[0] + er * 1.15, r2.c[1] + 0.01 * s, r2.c[2]], 0.009 * s);
     const gf = S.union(0.01 * s, r1.f, r2.f, bridge);
     const hc = d.head.c;
-    const gm = meshSmall('glasses:' + look.body + lod, gf, [hc[0] - 0.3 * s, hc[1] - 0.15 * s, hc[2] + 0.05 * s], [hc[0] + 0.3 * s, hc[1] + 0.25 * s, hc[2] + 0.45 * s], 0.006 * s);
+    const gm = meshSmall('glasses:' + look.body + lod, gf, [hc[0] - 0.3 * s, hc[1] - 0.15 * s, hc[2] + 0.05 * s], [hc[0] + 0.3 * s, hc[1] + 0.25 * s, hc[2] + 0.45 * s], 0.006 * s * fine);
     gb.add(gm.positions, gm.normals, gm.indices, () => ({ ...rigid('head'), reg2: [1, MAT.ACCDARK] }));
   }
   // headset (guards): band over the head + ear cup + mic
@@ -559,7 +560,7 @@ export function getCharacterGeometry(look, lod = 0) {
       S.cylinder(cup, 0.055 * s, 0.025 * s, 0.015 * s, S.rotXYZ(0, 0, Math.PI / 2)),
       S.capsule([cup[0] + 0.01 * s, cup[1] - 0.03 * s, cup[2] + 0.02 * s], [hc[0] - 0.13 * s, hc[1] - 0.17 * s, hc[2] + hr[2] * 0.92], 0.009 * s),
       S.sphere([hc[0] - 0.12 * s, hc[1] - 0.17 * s, hc[2] + hr[2] * 0.93], 0.02 * s));
-    const hm = meshSmall('headset:' + look.body + lod, hf, [hc[0] - 0.42 * s, hc[1] - 0.3 * s, hc[2] - 0.3 * s], [hc[0] + 0.1 * s, hc[1] + 0.2 * s, hc[2] + 0.4 * s], 0.008 * s);
+    const hm = meshSmall('headset:' + look.body + lod, hf, [hc[0] - 0.42 * s, hc[1] - 0.3 * s, hc[2] - 0.3 * s], [hc[0] + 0.1 * s, hc[1] + 0.2 * s, hc[2] + 0.4 * s], 0.008 * s * fine);
     gb.add(hm.positions, hm.normals, hm.indices, () => ({ ...rigid('head'), reg2: [1, MAT.ACCDARK] }));
   }
   if (look.earrings) {

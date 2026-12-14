@@ -250,6 +250,9 @@ export class Heist {
       a.animAcc = (a.animAcc || 0) + dt;
       const every = d < 14 ? 0 : d < 24 ? 0.033 : 0.08;
       if (a.animAcc >= every) { a.ch.update(a.animAcc); a.animAcc = 0; }
+      // only people near the camera cast real shadows (the shadow pass is the most expensive one)
+      if (a.ch.mesh) a.ch.mesh.castShadow = a === pl || d < 12;
+      a.ch.setFar(a.ch.isFar ? d > 11 : d > 13);
     }
     this.fx.update(dt);
 

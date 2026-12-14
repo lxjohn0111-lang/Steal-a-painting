@@ -17,7 +17,8 @@ export const sdk = {
       if (!SDK) throw new Error('no sdk');
       await SDK.init();
       env = SDK.environment || 'crazygames';
-      ready = true;
+      // 'disabled' means the game runs outside CrazyGames: SDK calls would only throw
+      ready = env !== 'disabled';
       try {
         SDK.game.addSettingsChangeListener?.((s) => { if ('muteAudio' in s) listeners.mute.forEach(f => f(!!s.muteAudio)); });
       } catch (e) { /* ignore */ }

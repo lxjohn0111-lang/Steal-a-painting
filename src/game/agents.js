@@ -13,7 +13,7 @@ export class Agent {
     this.h = h;
     this.kind = kind;
     this.look = look;
-    this.ch = new Character(look, { lod });
+    this.ch = new Character(look, { lod, far: lod >= 1 });
     this.ch.stepCb = () => h.onStep(this);
     this.group = this.ch.group;
     this.pos = this.group.position;
