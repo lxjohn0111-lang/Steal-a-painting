@@ -1,0 +1,37 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden;background:#cfe0d4}</style></head>
+<body><script type="module">
+import * as THREE from 'three';
+import { createRenderer, createLights } from '/src/engine/renderer.js';
+import { Character } from '/src/chars/character.js';
+import { ARCHETYPES, guardLook, setLookSeed } from '/src/chars/looks.js';
+const { renderer, envTex } = createRenderer(document.body, 'high');
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#cfe0d4'); scene.environment = envTex; scene.environmentIntensity = 0.5;
+const { sun } = createLights(scene, 'high');
+const cam = new THREE.PerspectiveCamera(30, innerWidth/innerHeight, 0.1, 100);
+const q = new URLSearchParams(location.search);
+const mode = q.get('m') || 'line';
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(40,40), new THREE.MeshStandardMaterial({color:'#e9ece6', roughness:0.9}));
+floor.rotation.x=-Math.PI/2; floor.receiveShadow=true; scene.add(floor);
+setLookSeed(+(q.get('seed')||7));
+const t0=performance.now();
+const types = ['casual','office','flower','stripes','grandpa','punk','tourist','kid','artsy','grandma'];
+const chars=[];
+if (mode==='line') {
+  types.forEach((t,i)=>{ const c=new Character(ARCHETYPES[t](),{lod:+(q.get('lod')||0)}); c.group.position.set((i-4.5)*1.15,0,0); scene.add(c.group); chars.push(c); });
+  const g=new Character(guardLook(1)); g.group.position.set(0,0,-1.6); scene.add(g.group); chars.push(g);
+  cam.position.set(0,3.2,11.5); cam.lookAt(0,0.8,0);
+} else {
+  const t = q.get('t')||'office';
+  const c = new Character(t==='guard'?guardLook(0):ARCHETYPES[t]()); scene.add(c.group); chars.push(c);
+  const ang = +(q.get('a')||0);
+  cam.position.set(Math.sin(ang)*3.6,1.5,Math.cos(ang)*3.6); cam.lookAt(0,0.85,0);
+  if (q.get('act')) c.setAction(q.get('act'));
+  if (q.get('face')) c.face=q.get('face');
+  c.speed = +(q.get('sp')||0);
+}
+console.log('build ms', (performance.now()-t0).toFixed(0));
+let t=0;
+for (let i=0;i<60;i++){ for(const c of chars) c.update(1/60); }
+renderer.render(scene,cam);
+window.__done=true;
+</script></body></html>

@@ -1,0 +1,11 @@
+import { createRequire } from 'module'; const require = createRequire(import.meta.url); const { chromium } = require(process.env.PW || 'playwright');
+const url = process.argv[2]; const out = process.argv[3]; const w = +(process.argv[4]||1280), h = +(process.argv[5]||720);
+const browser = await chromium.launch({ args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'] });
+const page = await browser.newPage({ viewport:{width:w,height:h}, deviceScaleFactor:1 });
+page.on('console', m => console.log('[console]', m.type(), m.text()));
+page.on('pageerror', e => console.log('[pageerror]', e.message));
+await page.goto(url, { waitUntil:'load' });
+await page.waitForFunction(() => window.__done === true, null, { timeout: 120000 }).catch(e=>console.log('timeout waiting', e.message));
+await page.waitForTimeout(+(process.argv[6]||300));
+await page.screenshot({ path: out });
+await browser.close();

@@ -1,0 +1,22 @@
+{
+  "name": "steal-a-painting",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Steal a Painting - a goofy blend-in art heist game for CrazyGames",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "zip": "vite build && cd dist && zip -r ../steal-a-painting-crazygames.zip ."
+  },
+  "dependencies": {
+    "@fontsource/bebas-neue": "^5.3.1",
+    "@fontsource/fredoka": "^5.3.1",
+    "@fontsource/luckiest-guy": "^5.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.2"
+  }
+}

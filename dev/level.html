@@ -1,0 +1,34 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden;background:#111}</style></head>
+<body><script type="module">
+import * as THREE from 'three';
+import { createRenderer, createLights } from '/src/engine/renderer.js';
+import { buildLevel, hangPaintings } from '/src/world/level.js';
+import { GALLERIES } from '/src/world/galleries.js';
+import { paintingsForTier } from '/src/world/paintings.js';
+import { Character } from '/src/chars/character.js';
+import { randomVisitorLook, guardLook, setLookSeed } from '/src/chars/looks.js';
+const q = new URLSearchParams(location.search);
+const { renderer, envTex } = createRenderer(document.body, 'high');
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#1a1b20'); scene.environment = envTex; scene.environmentIntensity = 0.35;
+const { sun } = createLights(scene, 'high');
+const gi = +(q.get('g')||0);
+const t0 = performance.now();
+const lvl = buildLevel(GALLERIES[gi]);
+scene.add(lvl.root);
+const ids = paintingsForTier(GALLERIES[gi].tier).map(p=>p.id);
+if (gi===2) ids.push('monapizza');
+const ps = hangPaintings(lvl, ids);
+console.log('level ms', (performance.now()-t0).toFixed(0), 'slots', lvl.slots.length, 'paintings', ps.length, 'colliders', lvl.colliders.length);
+const room = lvl.byId[q.get('r')||'hallB'];
+setLookSeed(3);
+const chars=[];
+if (q.get('c')!=='0') for (let i=0;i<8;i++){ const c=new Character(i===0?guardLook(0):randomVisitorLook()); c.group.position.set(room.cx-3+i*0.9, 0, room.cz+2.5+(i%2)); c.group.rotation.y=Math.PI+(i*0.7); scene.add(c.group); chars.push(c); }
+const cam = new THREE.PerspectiveCamera(+(q.get('fov')||55), innerWidth/innerHeight, 0.1, 200);
+const mode = q.get('v')||'room';
+if (mode==='top') { cam.position.set(25, 70, 25); cam.lookAt(25,0,18); }
+else { const p=(q.get('p')||'').split(',').map(Number); if (p.length===6){cam.position.set(p[0],p[1],p[2]); cam.lookAt(p[3],p[4],p[5]);} else { cam.position.set(room.cx, 3.4, room.z1-0.6); cam.lookAt(room.cx, 1.4, room.cz-2); } }
+sun.position.set(room.cx+6, 14, room.cz+5); sun.target.position.set(room.cx,0,room.cz);
+for (let i=0;i<30;i++) for(const c of chars) c.update(1/60);
+renderer.render(scene,cam);
+window.__done=true;
+</script></body></html>

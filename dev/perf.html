@@ -1,0 +1,9 @@
+<!DOCTYPE html><html><body><script type="module">
+import { getCharacterGeometry } from '/src/chars/factory.js';
+import { ARCHETYPES, guardLook } from '/src/chars/looks.js';
+for (const lod of [0,1]) for (const t of ['casual','flower','kid','grandpa']) {
+  const t0=performance.now(); const L=ARCHETYPES[t](); const {geometry}=getCharacterGeometry(L,lod);
+  console.log(t, 'lod', lod, 'ms', (performance.now()-t0).toFixed(0), 'tris', (geometry.index?geometry.index.count:geometry.attributes.position.count)/3|0);
+}
+window.__done=true;
+</script></body></html>

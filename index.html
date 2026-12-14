@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Steal a Painting</title>
+  <meta name="description" content="A goofy art-heist game: blend into the crowd, snap a photo, finger-paint a fake, swap it for the real masterpiece and throw it into the getaway van." />
+  <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
+</head>
+<body>
+  <div id="game"></div>
+  <div id="fxlayer"></div>
+  <div id="hud"></div>
+  <div id="touch">
+    <div class="stick"><div class="knob"></div></div>
+    <div class="tbtns">
+      <button data-act="interact" class="tb big">E</button>
+      <button data-act="use" class="tb">F</button>
+      <button data-act="drop" class="tb">X</button>
+      <button data-act="hand" class="tb">C</button>
+      <button data-act="dance" class="tb">G</button>
+      <button data-act="run" class="tb run">RUN</button>
+    </div>
+    <button data-act="pause" class="tb pausebtn">II</button>
+  </div>
+  <div id="paint"></div>
+  <div id="results"></div>
+  <div id="menu"></div>
+  <div id="pause"></div>
+  <div id="loading" class="on">
+    <div class="lbox">
+      <div class="llogo">STEAL<span>A</span>PAINTING</div>
+      <div class="lframe"><div class="lart"></div></div>
+      <div class="lbar"><div class="lfill"></div></div>
+      <div class="ltext">Loading…</div>
+    </div>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
